@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f2e9">
+    <title>Golden Arrow — Archery Range</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #20352d;
+        --muted: #718078;
+        --paper: #f5f2e9;
+        --card: #fffdf8;
+        --green: #2f644c;
+        --gold: #e6a83c;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--ink);
+        background:
+          radial-gradient(ellipse at 75% 4%, rgba(221, 229, 203, .55), transparent 38rem),
+          var(--paper);
+        font-family: ui-rounded, "Avenir Next", Avenir, system-ui, sans-serif;
+      }
+
+      main {
+        width: min(1050px, calc(100% - 40px));
+        margin: 0 auto;
+        padding: 32px 0 28px;
+      }
+
+      .topline {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 22px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 44px;
+        height: 44px;
+        place-items: center;
+        border-radius: 14px;
+        background: var(--green);
+        color: #fff8e9;
+        font-size: 23px;
+        transform: rotate(-8deg);
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(20px, 3vw, 26px);
+        letter-spacing: -.8px;
+      }
+
+      .subtitle {
+        margin: 3px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .round-tag {
+        padding: 9px 13px;
+        border: 1px solid #e4e0d5;
+        border-radius: 999px;
+        background: rgba(255, 253, 248, .7);
+        color: #68756c;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .5px;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      .scoreboard {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+
+      .stat {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 66px;
+        padding: 12px 18px;
+        border: 1px solid #e9e5db;
+        border-radius: 16px;
+        background: rgba(255, 253, 248, .82);
+        box-shadow: 0 4px 16px rgba(48, 62, 46, .035);
+      }
+
+      .stat-label {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 650;
+        letter-spacing: .35px;
+        text-transform: uppercase;
+      }
+
+      .stat-value {
+        font-size: 25px;
+        font-weight: 750;
+        letter-spacing: -1px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .stat:first-child .stat-value { color: var(--green); }
+
+      .range-card {
+        overflow: hidden;
+        border: 1px solid #e5e1d7;
+        border-radius: 22px;
+        background: var(--card);
+        box-shadow: 0 12px 36px rgba(49, 61, 43, .08);
+      }
+
+      .range-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 54px;
+        padding: 0 20px;
+        border-bottom: 1px solid #efede6;
+      }
+
+      .range-heading strong {
+        font-size: 13px;
+        letter-spacing: .2px;
+      }
+
+      .wind {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .wind-icon { color: #88a28f; font-size: 17px; }
+
+      .canvas-wrap {
+        position: relative;
+        background: #e8efe2;
+      }
+
+      canvas {
+        display: block;
+        width: 100%;
+        height: clamp(290px, 48vw, 440px);
+        touch-action: none;
+        cursor: crosshair;
+      }
+
+      .hint {
+        position: absolute;
+        left: 50%;
+        bottom: 14px;
+        max-width: calc(100% - 28px);
+        padding: 8px 13px;
+        border: 1px solid rgba(255,255,255,.55);
+        border-radius: 999px;
+        background: rgba(255, 253, 248, .86);
+        color: #68756c;
+        font-size: 12px;
+        text-align: center;
+        pointer-events: none;
+        transform: translateX(-50%);
+        backdrop-filter: blur(8px);
+      }
+
+      .controls {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 17px 20px;
+      }
+
+      .message {
+        color: #67746b;
+        font-size: 13px;
+        line-height: 1.4;
+      }
+
+      .buttons { display: flex; gap: 9px; }
+
+      button {
+        min-height: 42px;
+        padding: 0 17px;
+        border: 1px solid #e2dfd5;
+        border-radius: 12px;
+        background: #fffdf8;
+        color: var(--ink);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform .15s, background .15s, border-color .15s;
+      }
+
+      button:hover { transform: translateY(-1px); border-color: #b7c8b7; }
+      button:focus-visible { outline: 3px solid #e6a83c; outline-offset: 2px; }
+
+      button.primary {
+        border-color: var(--green);
+        background: var(--green);
+        color: white;
+      }
+
+      button.primary:hover { background: #244e3b; }
+      button:disabled { opacity: .48; cursor: not-allowed; transform: none; }
+
+      .footer-note {
+        margin: 15px 3px 0;
+        color: #8a948c;
+        font-size: 11px;
+        text-align: center;
+      }
+
+      @media (max-width: 560px) {
+        main { width: min(100% - 24px, 1050px); padding-top: 20px; }
+        .topline { margin-bottom: 16px; }
+        .brand-mark { width: 38px; height: 38px; font-size: 20px; }
+        .round-tag { padding: 8px 10px; font-size: 10px; }
+        .scoreboard { gap: 7px; margin-bottom: 10px; }
+        .stat { min-height: 58px; padding: 9px 10px; flex-direction: column; align-items: flex-start; gap: 2px; }
+        .stat-label { font-size: 10px; }
+        .stat-value { font-size: 20px; }
+        .range-heading { min-height: 48px; padding: 0 14px; }
+        .controls { align-items: flex-start; flex-direction: column; padding: 14px; }
+        .buttons { width: 100%; }
+        .buttons button { flex: 1; }
+        .message { min-height: 18px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="topline">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">➶</div>
+          <div>
+            <h1>Golden Arrow</h1>
+            <p class="subtitle">A little focus goes a long way.</p>
+          </div>
+        </div>
+        <div class="round-tag">10 arrow challenge</div>
+      </header>
+
+      <section class="scoreboard" aria-label="Game score">
+        <div class="stat"><span class="stat-label">Total score</span><span class="stat-value" id="score">0</span></div>
+        <div class="stat"><span class="stat-label">Arrows left</span><span class="stat-value" id="arrows-left">10</span></div>
+        <div class="stat"><span class="stat-label">Personal best</span><span class="stat-value" id="best">0</span></div>
+      </section>
+
+      <section class="range-card" aria-label="Archery range">
+        <div class="range-heading">
+          <strong>THE MEADOW RANGE</strong>
+          <span class="wind"><span class="wind-icon" aria-hidden="true">〰</span> Calm conditions</span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="range" aria-label="Archery range. Drag from the bow to aim and release to shoot."></canvas>
+          <div class="hint" id="hint">Drag back from the bow, then release to shoot</div>
+        </div>
+        <div class="controls">
+          <div class="message" id="message" aria-live="polite">Ready when you are. Aim for the golden center!</div>
+          <div class="buttons">
+            <button id="shoot" class="primary" type="button">Shoot arrow</button>
+            <button id="reset" type="button">New round</button>
+          </div>
+        </div>
+      </section>
+      <p class="footer-note">Pull farther for more power · Use your mouse, touch, or the spacebar</p>
+    </main>
+
+    <script>
+      (() => {
+        const canvas = document.querySelector("#range");
+        const ctx = canvas.getContext("2d");
+        const scoreEl = document.querySelector("#score");
+        const arrowsEl = document.querySelector("#arrows-left");
+        const bestEl = document.querySelector("#best");
+        const messageEl = document.querySelector("#message");
+        const hintEl = document.querySelector("#hint");
+        const shootButton = document.querySelector("#shoot");
+        const resetButton = document.querySelector("#reset");
+
+        const shotsPerRound = 10;
+        const bestKey = "golden-arrow-best";
+        const state = {
+          score: 0,
+          shots: 0,
+          best: Number(localStorage.getItem(bestKey)) || 0,
+          aiming: false,
+          pointer: null,
+          arrow: null,
+          impacts: [],
+          lastResult: null,
+          lastTime: 0
+        };
+        let width = 0;
+        let height = 0;
+        let scale = 1;
+        let raf = 0;
+
+        const groundY = () => height * .82;
+        const bow = () => ({ x: width * .15, y: groundY() - height * .25 });
+        const target = () => ({ x: width * .82, y: groundY() - height * .27, r: Math.min(64, height * .15) });
+        const leftToShoot = () => shotsPerRound - state.shots;
+
+        function fitCanvas() {
+          const box = canvas.getBoundingClientRect();
+          scale = window.devicePixelRatio || 1;
+          width = box.width;
+          height = box.height;
+          canvas.width = Math.round(width * scale);
+          canvas.height = Math.round(height * scale);
+          ctx.setTransform(scale, 0, 0, scale, 0, 0);
+          draw();
+        }
+
+        function drawBackground() {
+          const sky = ctx.createLinearGradient(0, 0, 0, height);
+          sky.addColorStop(0, "#e5eee2");
+          sky.addColorStop(1, "#f2ecd9");
+          ctx.fillStyle = sky;
+          ctx.fillRect(0, 0, width, height);
+
+          ctx.fillStyle = "#d8e5d0";
+          ctx.beginPath();
+          ctx.moveTo(0, groundY());
+          ctx.quadraticCurveTo(width * .22, height * .55, width * .46, groundY() - 12);
+          ctx.quadraticCurveTo(width * .72, height * .63, width, groundY() - 3);
+          ctx.lineTo(width, height);
+          ctx.lineTo(0, height);
+          ctx.fill();
+
+          ctx.fillStyle = "#c8d9bf";
+          ctx.beginPath();
+          ctx.moveTo(0, groundY() + 13);
+          ctx.quadraticCurveTo(width * .34, height * .7, width * .58, groundY() + 4);
+          ctx.quadraticCurveTo(width * .8, height * .72, width, groundY() + 15);
+          ctx.lineTo(width, height);
+          ctx.lineTo(0, height);
+          ctx.fill();
+
+          ctx.fillStyle = "#a9c49c";
+          ctx.fillRect(0, groundY() + 27, width, height - groundY());
+
+          ctx.strokeStyle = "rgba(255,255,255,.24)";
+          ctx.lineWidth = 2;
+          for (let i = 0; i < 16; i++) {
+            const x = (i * 83 + 29) % width;
+            const y = groundY() + 34 + (i % 4) * 13;
+            ctx.beginPath();
+            ctx.moveTo(x, y + 6);
+            ctx.lineTo(x - 2, y);
+            ctx.moveTo(x, y + 6);
+            ctx.lineTo(x + 4, y + 1);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = "#9bb58c";
+          ctx.fillRect(target().x - 3, target().y + target().r - 3, 6, groundY() - (target().y + target().r) + 6);
+          ctx.fillStyle = "#75956e";
+          ctx.fillRect(target().x - 34, groundY() - 4, 68, 7);
+        }
+
+        function drawTarget() {
+          const t = target();
+          ctx.save();
+          ctx.shadowColor = "rgba(48, 63, 45, .2)";
+          ctx.shadowBlur = 12;
+          ctx.shadowOffsetY = 4;
+          const rings = [
+            [1, "#fffaf0"], [.82, "#df6551"], [.64, "#fffaf0"],
+            [.46, "#df6551"], [.28, "#f3c64d"], [.11, "#fff4d5"]
+          ];
+          for (const [ratio, color] of rings) {
+            ctx.beginPath();
+            ctx.arc(t.x, t.y, t.r * ratio, 0, Math.PI * 2);
+            ctx.fillStyle = color;
+            ctx.fill();
+            ctx.strokeStyle = "rgba(81, 64, 46, .17)";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        function drawBow() {
+          const b = bow();
+          const pull = state.aiming && state.pointer ? state.pointer : { x: b.x - 26, y: b.y };
+          const facing = Math.atan2(pull.y - b.y, b.x - pull.x);
+          const radius = Math.min(43, height * .105);
+          const perp = facing + Math.PI / 2;
+
+          ctx.strokeStyle = "#8b5b39";
+          ctx.lineWidth = 5;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(b.x + Math.cos(perp) * radius, b.y + Math.sin(perp) * radius);
+          ctx.quadraticCurveTo(b.x + Math.cos(facing) * radius * 1.35, b.y + Math.sin(facing) * radius * 1.35,
+            b.x - Math.cos(perp) * radius, b.y - Math.sin(perp) * radius);
+          ctx.stroke();
+
+          ctx.strokeStyle = "#e7d6b7";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(b.x + Math.cos(perp) * radius, b.y + Math.sin(perp) * radius);
+          ctx.lineTo(pull.x, pull.y);
+          ctx.lineTo(b.x - Math.cos(perp) * radius, b.y - Math.sin(perp) * radius);
+          ctx.stroke();
+
+          if (!state.arrow && (state.aiming || leftToShoot() > 0)) {
+            drawArrow(b.x - Math.cos(facing) * 37, b.y - Math.sin(facing) * 37, facing);
+          }
+          ctx.fillStyle = "#795036";
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        function drawArrow(x, y, angle) {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(angle);
+          ctx.strokeStyle = "#76553a";
+          ctx.lineWidth = 3;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(-26, 0);
+          ctx.lineTo(18, 0);
+          ctx.stroke();
+          ctx.fillStyle = "#d5b986";
+          ctx.beginPath();
+          ctx.moveTo(22, 0);
+          ctx.lineTo(12, -4);
+          ctx.lineTo(14, 0);
+          ctx.lineTo(12, 4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#c9795d";
+          ctx.beginPath();
+          ctx.moveTo(-24, 0);
+          ctx.lineTo(-31, -5);
+          ctx.lineTo(-28, 0);
+          ctx.lineTo(-31, 5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        function drawImpacts() {
+          for (const hit of state.impacts) {
+            const angle = hit.angle || 0;
+            drawArrow(hit.x, hit.y, angle);
+          }
+        }
+
+        function draw() {
+          if (!width || !height) return;
+          drawBackground();
+          drawTarget();
+          drawImpacts();
+
+          if (state.arrow) {
+            const a = state.arrow;
+            drawArrow(a.x, a.y, Math.atan2(a.vy, a.vx));
+          } else if (state.aiming && state.pointer) {
+            const b = bow();
+            const dx = b.x - state.pointer.x;
+            const dy = b.y - state.pointer.y;
+            drawArrow(b.x + dx * .12, b.y + dy * .12, Math.atan2(dy, dx));
+            ctx.strokeStyle = "rgba(47, 100, 76, .35)";
+            ctx.setLineDash([4, 5]);
+            ctx.beginPath();
+            ctx.moveTo(b.x, b.y);
+            ctx.lineTo(state.pointer.x, state.pointer.y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          drawBow();
+          drawFlowers();
+        }
+
+        function drawFlowers() {
+          const b = bow();
+          for (let i = 0; i < 7; i++) {
+            const x = (i * 97 + 31) % width;
+            const y = groundY() + 31 + (i % 3) * 15;
+            if (Math.abs(x - b.x) < 20) continue;
+            ctx.strokeStyle = "#63885a";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(x, y + 7);
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            ctx.fillStyle = i % 2 ? "#f5d477" : "#f7eee0";
+            ctx.beginPath();
+            ctx.arc(x, y, 3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        function updateHud() {
+          scoreEl.textContent = state.score;
+          arrowsEl.textContent = leftToShoot();
+          bestEl.textContent = state.best;
+          shootButton.disabled = !!state.arrow || state.aiming || leftToShoot() <= 0;
+          resetButton.textContent = leftToShoot() === 0 && !state.arrow ? "Play again" : "New round";
+        }
+
+        function canvasPoint(event) {
+          const rect = canvas.getBoundingClientRect();
+          return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+        }
+
+        function startAim(point) {
+          if (state.arrow || leftToShoot() <= 0) return;
+          const b = bow();
+          if (Math.hypot(point.x - b.x, point.y - b.y) > 85) return;
+          state.aiming = true;
+          state.pointer = point;
+          hintEl.textContent = "Pull back to set your aim and power";
+          canvas.setPointerCapture?.(state.pointerId);
+          updateHud();
+          draw();
+        }
+
+        function aimMove(point) {
+          if (!state.aiming) return;
+          const b = bow();
+          const dx = b.x - point.x;
+          const dy = b.y - point.y;
+          const length = Math.hypot(dx, dy) || 1;
+          const maxPull = Math.min(105, width * .19);
+          const pull = Math.min(length, maxPull);
+          state.pointer = { x: b.x - dx / length * pull, y: b.y - dy / length * pull };
+          draw();
+        }
+
+        function fireArrow() {
+          if (state.arrow || leftToShoot() <= 0) return;
+          const b = bow();
+          let dx, dy, pull;
+          if (state.aiming && state.pointer) {
+            dx = b.x - state.pointer.x;
+            dy = state.pointer.y - b.y;
+            pull = Math.hypot(dx, dy);
+          } else {
+            const t = target();
+            dx = t.x - b.x;
+            dy = t.y - b.y;
+            pull = 51;
+          }
+          const angle = Math.atan2(dy, dx);
+          const speed = 5.2 + Math.min(pull, 105) * .085;
+          state.arrow = {
+            x: b.x + Math.cos(angle) * 30,
+            y: b.y + Math.sin(angle) * 30,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            angle,
+            scored: false
+          };
+          state.aiming = false;
+          state.pointer = null;
+          state.shots++;
+          state.lastTime = performance.now();
+          hintEl.textContent = "Arrow in flight!";
+          updateHud();
+          raf = requestAnimationFrame(animate);
+        }
+
+        function scoreImpact(arrow) {
+          const t = target();
+          const distance = Math.hypot(arrow.x - t.x, arrow.y - t.y);
+          let points = 0;
+          if (distance <= t.r * .11) points = 10;
+          else if (distance <= t.r * .28) points = 9;
+          else if (distance <= t.r * .46) points = 8;
+          else if (distance <= t.r * .64) points = 7;
+          else if (distance <= t.r * .82) points = 6;
+          else if (distance <= t.r) points = 5;
+          return { points, x: arrow.x, y: arrow.y, angle: Math.atan2(arrow.vy, arrow.vx) };
+        }
+
+        function animate(now) {
+          const arrow = state.arrow;
+          if (!arrow) return;
+          const dt = Math.min((now - state.lastTime) / 16.67, 2.2);
+          state.lastTime = now;
+          arrow.x += arrow.vx * dt;
+          arrow.y += arrow.vy * dt;
+          arrow.vy += .115 * dt;
+
+          const t = target();
+          const crossedTarget = arrow.vx > 0 && arrow.x >= t.x - t.r && arrow.x <= t.x + t.r;
+          const atTargetHeight = arrow.y >= t.y - t.r && arrow.y <= t.y + t.r;
+          const groundReached = arrow.y > groundY() + 20;
+          const offscreen = arrow.x > width + 40 || arrow.y > height + 40 || arrow.y < -40;
+
+          if (!arrow.scored && crossedTarget && atTargetHeight) {
+            const result = scoreImpact(arrow);
+            state.score += result.points;
+            state.impacts.push(result);
+            state.lastResult = result;
+            arrow.scored = true;
+            state.arrow = null;
+            state.aiming = false;
+            if (result.points) {
+              messageEl.textContent = result.points === 10
+                ? "Bullseye! A perfect 10. Keep that focus!"
+                : `${result.points} points! Nice shot — line up the next one.`;
+              hintEl.textContent = result.points === 10 ? "Bullseye!" : `${result.points} points`;
+            } else {
+              messageEl.textContent = "Just outside the rings. Take a breath and try again!";
+              hintEl.textContent = "Miss — give it another go";
+            }
+            updateHud();
+            draw();
+            finishIfDone();
+            return;
+          }
+
+          if (groundReached || offscreen) {
+            state.arrow = null;
+            messageEl.textContent = "That one missed. Adjust your aim and try again!";
+            hintEl.textContent = "Miss — give it another go";
+            updateHud();
+            draw();
+            finishIfDone();
+            return;
+          }
+
+          draw();
+          raf = requestAnimationFrame(animate);
+        }
+
+        function finishIfDone() {
+          if (leftToShoot() > 0) return;
+          state.best = Math.max(state.best, state.score);
+          localStorage.setItem(bestKey, state.best);
+          bestEl.textContent = state.best;
+          messageEl.textContent = `Round complete! You scored ${state.score} out of 100. ${state.score === state.best ? "New personal best!" : "Fancy another round?"}`;
+          hintEl.textContent = "Round complete";
+          updateHud();
+        }
+
+        canvas.addEventListener("pointerdown", (event) => {
+          if (state.arrow || leftToShoot() <= 0) return;
+          const point = canvasPoint(event);
+          const b = bow();
+          if (Math.hypot(point.x - b.x, point.y - b.y) > 85) return;
+          state.pointerId = event.pointerId;
+          canvas.setPointerCapture(event.pointerId);
+          startAim(point);
+          event.preventDefault();
+        });
+
+        canvas.addEventListener("pointermove", (event) => {
+          if (state.aiming && event.pointerId === state.pointerId) aimMove(canvasPoint(event));
+        });
+
+        function releaseAim(event) {
+          if (!state.aiming || event.pointerId !== state.pointerId) return;
+          fireArrow();
+        }
+        canvas.addEventListener("pointerup", releaseAim);
+        canvas.addEventListener("pointercancel", releaseAim);
+
+        shootButton.addEventListener("click", fireArrow);
+        resetButton.addEventListener("click", () => {
+          cancelAnimationFrame(raf);
+          state.score = 0;
+          state.shots = 0;
+          state.aiming = false;
+          state.pointer = null;
+          state.arrow = null;
+          state.impacts = [];
+          messageEl.textContent = "Ready when you are. Aim for the golden center!";
+          hintEl.textContent = "Drag back from the bow, then release to shoot";
+          updateHud();
+          draw();
+        });
+
+        window.addEventListener("keydown", (event) => {
+          if (event.code === "Space" && !event.repeat && document.activeElement.tagName !== "BUTTON") {
+            event.preventDefault();
+            fireArrow();
+          }
+        });
+        window.addEventListener("resize", fitCanvas);
+
+        bestEl.textContent = state.best;
+        updateHud();
+        fitCanvas();
+      })();
+    </script>
+  </body>
+</html>
